@@ -295,7 +295,12 @@ export function reportSetor(c, key, val, titulo) {
   const seg = key === 'mix' && (val === 'Açougue e Peixaria' || val === 'Frios e Laticínios');
   if (!seg) p1 += `<div class="big">De cada <b>R$ 100</b> perdidos aqui, <b>R$ ${num(cs.ven / cs.tot * 100)}</b> venceram e <b>R$ ${num(cs.ava / cs.tot * 100)}</b> estragaram. Isso responde por <b>${pct(cs.tot / c.tot)}</b> de toda a perda da loja.</div>`;
   P.push(p1);
-  if (seg) { P.push(header(`Top 20 produtos · ${titulo}`, sub, tag) + secTopSetor(c, val)); P.push(...pagesTopGrupos(c, val, t => header(t, sub, tag))); }
+  if (seg) {   // Açougue e Frios: resumo, Top 20 do setor e Top 20 de cada grupo; no fim, as legendas
+    P.push(header(`Top 20 produtos · ${titulo}`, sub, tag) + secTopSetor(c, val));
+    P.push(...pagesTopGrupos(c, val, t => header(t, sub, tag)));
+    P.push(header('Como ler este relatório', `${c.label} · ${titulo}`, tag) + secLegenda() + secGlossario());
+    return { html: doc(P, `${titulo} · ${c.label}`, `${titulo} ${c.label}`, { titulo, sub, tag }), rows: rr, cons: cs.cons };
+  }
   P.push(header('O que fazer agora', `${c.label} · ${titulo}`, tag) + secAcoes(c, rr));
   for (const [unit, nome] of [['kg', 'por quilo (kg)'], ['un', 'por unidade (un)']]) {
     if (!cs.cons.some(a => a.unit === unit)) continue;
