@@ -113,18 +113,27 @@ export function secSeg(c, mix, withKpis = true) {
     ler('<b>O que tem em cada grupo:</b> ' + items.map(([k]) => `<b>${esc(k)}</b> = ${k === 'Outros' ? (mix === 'Açougue e Peixaria' ? 'despesas e equipamentos do açougue' : 'sucos, massas frescas, patês, conservas e culinária japonesa') : SEG_DESC[k] || ''}`).join('; ') + '. <b>% do setor</b> = quanto cada tipo de produto é da perda do setor. <b>Unidades</b> e <b>Quilos</b> = quantidade perdida. <b>R$ por kg</b> = custo médio de cada quilo perdido.');
 }
 
-// Top N vencidos e Top N avariados de um setor (quilo e unidade juntos), na mesma folha
-export function secTopSetor(c, mix, n = 20) {
-  const cons = consolidate(c.rows.filter(x => x.mix === mix)), tot = cons.reduce((t, a) => t + a.tot, 0);
+// Top N vencidos e Top N avariados de um setor — ou de um grupo do setor (seg) —, na mesma folha
+export function secTopSetor(c, mix, n = 20, seg = null) {
+  const cons = consolidate(c.rows.filter(x => x.mix === mix && (!seg || x.seg === seg))), tot = cons.reduce((t, a) => t + a.tot, 0);
+  const onde = seg ? 'do grupo' : 'do setor', gcol = !seg;
   const tb = (key, qk) => {
     const lst = cons.filter(a => a[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, n), st = cons.reduce((t, a) => t + a[key], 0), top = lst.reduce((t, a) => t + a[key], 0);
-    let h = '<table class="topset"><colgroup><col style="width:4%"><col style="width:42%"><col style="width:22%"><col style="width:12%"><col style="width:11%"><col style="width:9%"></colgroup><tr><th>#</th><th>Produto</th><th>Grupo</th><th class="n">Quanto perdeu</th><th class="n">Valor</th><th class="n">% do setor</th></tr>';
-    lst.forEach((a, i) => { h += `<tr><td>${i + 1}</td><td>${esc(a.desc)}</td><td>${esc(a.seg || '')}</td><td class="n">${num(a[qk], a.unit === 'kg' ? 1 : 0)} ${u(a.unit)}</td><td class="n"><b>${brl(a[key])}</b></td><td class="n">${pct(a[key] / tot)}</td></tr>`; });
-    if (!lst.length) return h + '<tr><td colspan="6" class="small">Nenhum produto neste grupo no mês.</td></tr></table>';
-    return h + `<tr class="tot"><td colspan="4">Estes ${lst.length} somam ${pct(top / (st || 1))} de todo o ${key === 'ven' ? 'vencido' : 'avariado'} do setor</td><td class="n">${brl(top)}</td><td class="n">${pct(top / tot)}</td></tr></table>`;
+    let h = `<table class="topset"><colgroup><col style="width:4%"><col style="width:${gcol ? 42 : 64}%">${gcol ? '<col style="width:22%">' : ''}<col style="width:12%"><col style="width:11%"><col style="width:9%"></colgroup><tr><th>#</th><th>Produto</th>${gcol ? '<th>Grupo</th>' : ''}<th class="n">Quanto perdeu</th><th class="n">Valor</th><th class="n">% ${onde}</th></tr>`;
+    lst.forEach((a, i) => { h += `<tr><td>${i + 1}</td><td>${esc(a.desc)}</td>${gcol ? `<td>${esc(a.seg || '')}</td>` : ''}<td class="n">${num(a[qk], a.unit === 'kg' ? 1 : 0)} ${u(a.unit)}</td><td class="n"><b>${brl(a[key])}</b></td><td class="n">${pct(a[key] / tot)}</td></tr>`; });
+    if (!lst.length) return h + `<tr><td colspan="${gcol ? 6 : 5}" class="small">Nenhum produto ${key === 'ven' ? 'vencido' : 'avariado'} ${onde} no período.</td></tr></table>`;
+    return h + `<tr class="tot"><td colspan="${gcol ? 4 : 3}">${lst.length === 1 ? 'Este produto é' : `Estes ${lst.length} somam`} ${pct(top / (st || 1))} de todo o ${key === 'ven' ? 'vencido' : 'avariado'} ${onde}</td><td class="n">${brl(top)}</td><td class="n">${pct(top / tot)}</td></tr></table>`;
   };
-  return `<h2>Top ${n} que mais <u>venceram</u> (passaram da validade)</h2>${tb('ven', 'qv')}<h2>Top ${n} que mais <u>estragaram</u> (avariados)</h2>${tb('ava', 'qa')}` +
-    ler(`os produtos do setor que mais deram prejuízo, do maior para o menor. <b>Grupo</b> = tipo de produto (o mesmo da página anterior). <b>Quanto perdeu</b> = quantidade (${u('kg')} quilos ou ${u('un')} unidades). <b>% do setor</b> = quanto o produto é de toda a perda do setor. A última linha mostra quanto esses produtos somam do vencido (ou do avariado) do setor — é neles que vale agir primeiro.`);
+  const ven = cons.reduce((t, a) => t + a.ven, 0), ava = cons.reduce((t, a) => t + a.ava, 0);
+  const kp = seg ? '<div class="kpis">' + kpi(`Perda ${onde}`, brl(tot, 0), `${pct(tot / (c.rows.filter(x => x.mix === mix).reduce((t, x) => t + x.valor, 0) || 1))} de ${esc(mix)}`) +
+    kpi('Vencido', brl(ven, 0), pct(ven / (tot || 1)) + ` ${onde}`, 'dark') + kpi('Avariado', brl(ava, 0), pct(ava / (tot || 1)) + ` ${onde}`) + kpi('Produtos com perda', num(cons.length), '', 'dark') + '</div>' +
+    (SEG_DESC[seg] && seg !== 'Outros' ? `<div class="note"><b>O que tem neste grupo:</b> ${SEG_DESC[seg]}.</div>` : '') : '';
+  return kp + `<h2>Top ${n} que mais <u>venceram</u> (passaram da validade)</h2>${tb('ven', 'qv')}<h2>Top ${n} que mais <u>estragaram</u> (avariados)</h2>${tb('ava', 'qa')}` +
+    ler(`os produtos ${onde} que mais deram prejuízo, do maior para o menor.${gcol ? ' <b>Grupo</b> = tipo de produto (o mesmo da página anterior).' : ''} <b>Quanto perdeu</b> = quantidade (${u('kg')} quilos ou ${u('un')} unidades). <b>% ${onde}</b> = quanto o produto é de toda a perda ${onde}. A última linha mostra quanto esses produtos somam do vencido (ou do avariado) ${onde} — é neles que vale agir primeiro.`);
+}
+// uma folha de Top 20 para cada grupo do setor, do grupo que mais perdeu para o que menos perdeu
+export function pagesTopGrupos(c, mix, hdr) {
+  return group(c.rows.filter(x => x.mix === mix), 'seg').filter(([, a]) => a.tot > 0).map(([seg]) => hdr(`${mix.split(' e ')[0]} — Top 20 por grupo ¦ ${seg}`) + secTopSetor(c, mix, 20, seg));
 }
 
 export function tblItems(items, o = {}) {
@@ -210,6 +219,9 @@ const DESC = {
   'Todos os setores': 'tabela completa, do setor que mais perdeu ao que menos perdeu', 'Todos os setores no ano': 'tabela completa do ano, do setor que mais perdeu ao que menos perdeu',
   'Setores menores': 'os demais setores comparados entre si (sem Açougue, Frios e Pães)',
   'Açougue e Peixaria': 'aberto por tipo de produto, com quilos e R$ por kg', 'Frios e Laticínios': 'aberto por tipo de produto, com quilos e R$ por kg',
+  'Açougue e Peixaria — Top 20 produtos': 'os 20 produtos do açougue que mais venceram e os 20 que mais estragaram',
+  'Frios e Laticínios — Top 20 produtos': 'os 20 produtos dos frios que mais venceram e os 20 que mais estragaram',
+  'Top 20 produtos': 'os 20 produtos do setor que mais venceram e os 20 que mais estragaram',
   'Perda dia a dia': 'a perda de cada dia e os dias da semana que mais perdem',
   'Produtos que mais deram perda': 'os 20 maiores e quantos produtos fazem 80% da perda', 'Produtos que mais deram perda no ano': 'os 20 maiores do ano e quantos fazem 80% da perda',
   'Produtos por quilo (kg)': 'os que mais passaram da validade e os que mais estragaram, pesados na balança', 'Produtos por unidade (un)': 'os que mais passaram da validade e os que mais estragaram, contados um a um',
@@ -226,14 +238,17 @@ const DESC = {
 };
 function doc(pages, label, title, capa = {}) {
   // numera as partes (páginas seguidas com o mesmo título são a mesma parte) e monta o sumário
-  const secs = []; let last = null;
-  pages = pages.map((p, i) => p.replace(/§§(.*?)§§/, (_, t) => {
-    if (t !== last) { secs.push({ t, pg: i + 2 }); last = t; }
+  // título "Parte ¦ Subparte": várias folhas viram uma só parte do sumário, numeradas 7.1, 7.2…
+  const secs = []; let last = null, k = 0;
+  pages = pages.map((p, i) => p.replace(/§§(.*?)§§/, (_, tt) => {
+    const [t, sub] = tt.split(' ¦ ');
+    if (t !== last) { secs.push({ t, pg: i + 2, subs: [] }); last = t; k = 0; }
+    if (sub) { secs.at(-1).subs.push(sub); return `${secs.length}.${++k}. ${sub}<span style="font-weight:600;opacity:.7"> · ${t}</span>`; }
     return `${secs.length}. ${t}`;
   }));
   const sum = `<div class="hd"><img src="img/logo.png?v=2"><div><h1>${esc(capa.titulo || title)}</h1><div class="sub">${esc(capa.sub || label)}</div></div><div class="tag">${capa.tag || ''}</div></div>
     <h2 style="font-size:16px;margin-top:4mm">Sumário</h2><table class="sumario"><tr><th style="width:9%">Nº</th><th>Parte</th><th>O que mostra</th><th class="n" style="width:11%">Página</th></tr>
-    ${secs.map((s, i) => `<tr><td><b>${i + 1}</b></td><td><b>${s.t}</b></td><td>${cap(DESC[s.t.replace(/^Perdas do ano \d+$/, 'Perdas do ano')] || DESC[s.t.split(' · ')[0]] || '')}</td><td class="n"><b>${s.pg}</b></td></tr>`).join('')}</table>
+    ${secs.map((s, i) => `<tr><td><b>${i + 1}</b></td><td><b>${s.t}</b></td><td>${s.subs.length ? `Top 20 vencidos e avariados de cada grupo, uma folha por grupo: ${s.subs.map((x, j) => `${i + 1}.${j + 1} ${x}`).join(' · ')}` : cap(DESC[s.t.replace(/^Perdas do ano \d+$/, 'Perdas do ano')] || DESC[s.t.split(' · ')[0]] || '')}</td><td class="n"><b>${s.pg}</b></td></tr>`).join('')}</table>
     <div class="ler"><b>Como usar:</b> cada parte do relatório tem um número (ele aparece no título de cada página). Em todos os gráficos e tabelas, a ordem é sempre <b>do que mais perdeu para o que menos perdeu</b> — só a evolução no tempo segue a ordem do calendário. Embaixo de cada gráfico e tabela há um quadro <b>"Como ler"</b>, e a última parte explica todas as cores e palavras.</div>
     ${secLegenda()}`;
   pages = [sum, ...pages];
@@ -250,7 +265,7 @@ export function reportGeral(c) {
   P.push(header('Onde perdemos mais', sub, tag) + secRanking(c));
   P.push(header('Todos os setores', sub, tag) + secTabela(c));
   P.push(header('Setores menores', sub, tag) + secDemais(c));
-  for (const mix of ['Açougue e Peixaria', 'Frios e Laticínios']) { const i = mixInfo(mix); P.push(header(mix, `${c.label} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secSeg(c, mix)); P.push(header(`${mix} — Top 20 produtos`, `${c.label} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secTopSetor(c, mix)); }
+  for (const mix of ['Açougue e Peixaria', 'Frios e Laticínios']) { const i = mixInfo(mix); P.push(header(mix, `${c.label} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secSeg(c, mix)); P.push(header(`${mix} — Top 20 produtos`, `${c.label} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secTopSetor(c, mix)); P.push(...pagesTopGrupos(c, mix, t => header(t, `${c.label} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag))); }
   const ev = secEvolucao(c); if (ev) P.push(header('Perda dia a dia', sub, tag) + ev);
   P.push(header('Produtos que mais deram perda', `${c.label} · todos juntos (quilo e unidade)`, tag) + secTop(c));
   for (const [unit, nome] of [['kg', 'por quilo (kg)'], ['un', 'por unidade (un)']]) {
@@ -280,7 +295,7 @@ export function reportSetor(c, key, val, titulo) {
   const seg = key === 'mix' && (val === 'Açougue e Peixaria' || val === 'Frios e Laticínios');
   if (!seg) p1 += `<div class="big">De cada <b>R$ 100</b> perdidos aqui, <b>R$ ${num(cs.ven / cs.tot * 100)}</b> venceram e <b>R$ ${num(cs.ava / cs.tot * 100)}</b> estragaram. Isso responde por <b>${pct(cs.tot / c.tot)}</b> de toda a perda da loja.</div>`;
   P.push(p1);
-  if (seg) P.push(header(`Top 20 produtos · ${titulo}`, sub, tag) + secTopSetor(c, val));
+  if (seg) { P.push(header(`Top 20 produtos · ${titulo}`, sub, tag) + secTopSetor(c, val)); P.push(...pagesTopGrupos(c, val, t => header(t, sub, tag))); }
   P.push(header('O que fazer agora', `${c.label} · ${titulo}`, tag) + secAcoes(c, rr));
   for (const [unit, nome] of [['kg', 'por quilo (kg)'], ['un', 'por unidade (un)']]) {
     if (!cs.cons.some(a => a.unit === unit)) continue;
@@ -399,7 +414,7 @@ export function reportAnual(A) {
   P.push(header('Setores mês a mês', sub, tag) + secAnoSetorMes(c));
   P.push(header('Todos os setores no ano', sub, tag) + secTabela(c));
   P.push(header('Gerentes e encarregados', sub, tag) + secAnoGerentes(c));
-  for (const mix of ['Açougue e Peixaria', 'Frios e Laticínios']) { const i = mixInfo(mix); P.push(header(mix, `${c.ano} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secSeg(c, mix)); P.push(header(`${mix} — Top 20 produtos`, `${c.ano} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secTopSetor(c, mix)); }
+  for (const mix of ['Açougue e Peixaria', 'Frios e Laticínios']) { const i = mixInfo(mix); P.push(header(mix, `${c.ano} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secSeg(c, mix)); P.push(header(`${mix} — Top 20 produtos`, `${c.ano} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag) + secTopSetor(c, mix)); P.push(...pagesTopGrupos(c, mix, t => header(t, `${c.ano} · Encarregado: ${i.enc} · Gerente: ${i.ger}`, tag))); }
   P.push(header('Produtos que mais deram perda no ano', `${c.ano} · todos juntos (quilo e unidade)`, tag) + secTop(c));
   P.push(header('Produtos que se repetem todo mês', sub, tag) + secAnoProdutosMeses(c));
   for (const [unit, nome] of [['kg', 'por quilo (kg)'], ['un', 'por unidade (un)']]) {
