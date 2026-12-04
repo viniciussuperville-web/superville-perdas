@@ -14,3 +14,4 @@ body{background:#888}
 @media print{body{background:#fff}.toolbar{display:none}.page{margin:0;page-break-after:always}.page:last-child{page-break-after:auto}}
 .sumario{font-size:10.5px!important;margin-bottom:6mm} .sumario td{padding:6px 8px!important}
 .page .kpis{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.page table.topset{table-layout:fixed} .page table.topset td{padding:2.5px 6px}
