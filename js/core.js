@@ -1,5 +1,5 @@
 // Classificação e cálculos (mesma lógica do relatório de fechamento)
-import { SEGMAP_AC, SEGMAP_FR, BOV_ESP, AC_SEGS, FR_SEGS, MIX2DEP, REF, QUEBRA } from './config.js';
+import { SEGMAP_AC, SEGMAP_FR, AC_SEGS, FR_SEGS, MIX2DEP, REF, QUEBRA } from './config.js';
 
 export const num = (v, d = 0) => (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 // ocultar valores em R$ (fica só porcentagem/quantidade)
@@ -29,7 +29,9 @@ export function segOf(mix, cod, desc) {
   let best = null;
   for (const [p, s] of (ac ? SEGMAP_AC : SEGMAP_FR)) if ((cod === p || cod.startsWith(p + '/')) && (!best || p.length > best[0].length)) best = [p, s];
   let s = best ? best[1] : 'Outros';
-  if (ac && s !== BOV_ESP && /\bCONG/.test(desc)) s = 'Congelados';
+  if (ac && (cod === '107/21' || cod.startsWith('107/21/'))) {   // Caixaria: separa pelo nome
+    if (/SUIN|PERNIL|LOMBO|BISTECA|PANCETA/.test(desc)) s = 'Suínos'; else if (/FRANGO|\bFGO\b|\bASAS?\b|\bCOXA\b|SASSAMI|SOBRECOXA/.test(desc)) s = 'Frango'; else if (/BACALHAU|PEIXE|SALMAO|TILAPIA/.test(desc)) s = 'Peixaria';
+  }
   return s;
 }
 

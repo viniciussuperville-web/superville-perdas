@@ -18,7 +18,7 @@ export function hbar(items, baseTotal, o = {}) {
   const T = a => keys.reduce((s2, k) => s2 + (a[k] || 0), 0);
   // sempre do que mais perdeu para o que menos perdeu
   items = items.filter(([, a]) => T(a) > 0).sort((x, y) => T(y[1]) - T(x[1]));
-  const W = o.width || 760, LW = o.labelWidth || 200, RH = 36, top = 34, H = top + items.length * RH + 6;
+  const W = o.width || 760, LW = o.labelWidth || 200, RH = o.rowHeight || 36, top = 34, H = top + items.length * RH + 6;
   const mx = Math.max(1, ...items.map(([, a]) => T(a)));
   const BW = (W - LW - 10) / (W < 700 ? 1.8 : 1.45);
   let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" ${FONT} xmlns="http://www.w3.org/2000/svg"><g>${legend(keys.map((_, i) => [cols[i], leg[i]]))}</g>`;
