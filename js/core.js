@@ -1,5 +1,5 @@
 // Classificação e cálculos (mesma lógica do relatório de fechamento)
-import { SEGMAP, AC_SEGS, FR_SEGS, MIX2DEP, REF, QUEBRA } from './config.js';
+import { SEGMAP_AC, SEGMAP_FR, BOV_ESP, AC_SEGS, FR_SEGS, MIX2DEP, REF, QUEBRA } from './config.js';
 
 export const num = (v, d = 0) => (v || 0).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 // ocultar valores em R$ (fica só porcentagem/quantidade)
@@ -24,11 +24,12 @@ export const mixInfo = n => MIXINFO[n] || { enc: '', ger: '' };
 export function setManual(map) { MANUAL = map || {}; }
 export function setResponsaveis(map) { Object.entries(map || {}).forEach(([k, v]) => { if (MIXINFO[k]) Object.assign(MIXINFO[k], v); }); }
 
-export function segOf(cod, desc) {
+export function segOf(mix, cod, desc) {
+  const ac = mix === 'Açougue e Peixaria';
   let best = null;
-  for (const [p, s] of SEGMAP) if ((cod === p || cod.startsWith(p + '/')) && (!best || p.length > best[0].length)) best = [p, s];
-  let s = best ? best[1] : '';
-  if (cod.startsWith('104/') && s !== 'Congelados' && /\bKG\s*$/.test(desc)) s = 'Balcão (granel/kg)';
+  for (const [p, s] of (ac ? SEGMAP_AC : SEGMAP_FR)) if ((cod === p || cod.startsWith(p + '/')) && (!best || p.length > best[0].length)) best = [p, s];
+  let s = best ? best[1] : 'Outros';
+  if (ac && s !== BOV_ESP && /\bCONG/.test(desc)) s = 'Congelados';
   return s;
 }
 
@@ -43,9 +44,7 @@ export function classify(it, imp) {
   let seg = '';
   if (it.motivo) seg = it.motivo;            // ajuste de estoque: o tipo é o motivo (perda, sobra de mesa, sobra de vitrine)
   else if (mix === 'Açougue e Peixaria' || mix === 'Frios e Laticínios') {
-    const s = segOf(cod, it.desc);
-    const lst = mix === 'Açougue e Peixaria' ? AC_SEGS : FR_SEGS;
-    seg = lst.includes(s) ? s : 'Outros';
+    seg = segOf(mix, cod, it.desc);
   }
   return {
     data: it.dia || imp.data, mes: imp.mes, tipo: imp.tipo, origem: it.origem || '', motivo: it.motivo || '', plu: it.plu || '', desc: it.desc, cod,

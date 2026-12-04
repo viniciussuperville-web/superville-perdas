@@ -1,7 +1,7 @@
 // Seções do painel e do relatório de fechamento (mesmo conteúdo na tela e no PDF)
 import { num, brl, pct, esc, qfmt, consolidate, group, sum, kpiVenda, mixInfo } from './core.js';
 import { hbar, donut, pareto, metaBars, columns, C } from './charts.js';
-import { MESES, AC_SEGS, FR_SEGS, REF, QUEBRA, MEDIA_LOJA, LOJA } from './config.js';
+import { MESES, AC_SEGS, FR_SEGS, SEG_DESC, BOV_ESP, BOV_BAL, REF, QUEBRA, MEDIA_LOJA, LOJA } from './config.js';
 
 export const ler = t => `<div class="ler"><b>Como ler:</b> ${t}</div>`;
 const kpi = (l, v, s = '', cls = '') => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
@@ -103,11 +103,14 @@ export function secSeg(c, mix, withKpis = true) {
   let h = withKpis ? '<div class="kpis">' + kpi('Perda do setor', brl(tot, 0), `${pct(tot / c.tot)} de toda a perda da loja`) + kpi('Vencido', brl(ven, 0), pct(ven / tot) + ' do setor', 'dark') +
     kpi('Avariado', brl(ava, 0), pct(ava / tot) + ' do setor') + kpi('Produtos por quilo', num(kg, 1) + ' kg', `R$ ${num(kg ? vkg / kg : 0, 2)} por kg perdido`) +
     kpi('Produtos por unidade', num(un) + ' un', brl(tot - vkg, 0) + ' em valor', 'dark') + '</div>' : '';
+  const bv = [BOV_ESP, BOV_BAL].map(s => g.get(s)).filter(Boolean), bt = bv.reduce((t, a) => t + a.tot, 0);
+  if (bt > 0) h += `<div class="big"><b>Bovinos no total: ${brl(bt)}</b> (${pct(bt / tot)} do açougue) = Cortes especiais <b>${brl(g.get(BOV_ESP)?.tot || 0)}</b> + Balcão de atendimento <b>${brl(g.get(BOV_BAL)?.tot || 0)}</b>.</div>`;
   h += '<h2>Perda por tipo de produto</h2>' + hbar(items, tot) +
     ler('cada barra é um tipo de produto. A parte <b>preta</b> é o que venceu e a <b>verde</b> é o que estragou; o número dentro da barra é quanto cada parte representa daquele tipo. No fim da barra: o valor perdido e quanto ele é do setor. Embaixo do nome: a quantidade perdida (un = unidades, kg = quilos).');
   h += '<h2>Tabela do setor</h2><table><tr><th>Tipo de produto</th><th class="n">Vencido</th><th class="n">Avariado</th><th class="n">Total</th><th class="n">% do setor</th><th class="n">Unidades</th><th class="n">Quilos</th><th class="n">R$ por kg</th></tr>';
   for (const [s, a] of items) h += `<tr><td><b>${esc(s)}</b></td><td class="n">${vp(a.ven, a.tot)}</td><td class="n">${vp(a.ava, a.tot)}</td><td class="n"><b>${brl(a.tot)}</b></td><td class="n">${pct(a.tot / tot)}</td><td class="n">${a.un ? num(a.un) : '-'}</td><td class="n">${a.kg ? num(a.kg, 1) : '-'}</td><td class="n">${a.kg ? brl(a.vkg / a.kg) : '-'}</td></tr>`;
   return h + `<tr class="tot"><td>TOTAL</td><td class="n">${brl(ven)}</td><td class="n">${brl(ava)}</td><td class="n">${brl(tot)}</td><td class="n">100%</td><td class="n">${num(un)}</td><td class="n">${num(kg, 1)}</td><td class="n">${brl(kg ? vkg / kg : 0)}</td></tr></table>` +
+    ler('<b>O que tem em cada grupo:</b> ' + items.map(([k]) => `<b>${esc(k)}</b> = ${k === 'Outros' ? (mix === 'Açougue e Peixaria' ? 'torresmo, farofa, carvão, queijo para churrasco e acessórios' : 'sucos, massas frescas, antepastos e pratos orientais') : SEG_DESC[k] || ''}`).join('; ') + '.') +
     ler('<b>% do setor</b> = quanto cada tipo de produto é da perda do setor. <b>Unidades</b> e <b>Quilos</b> = quantidade perdida. <b>R$ por kg</b> = quanto custou, em média, cada quilo perdido (carne nobre tem R$ por kg mais alto).');
 }
 
