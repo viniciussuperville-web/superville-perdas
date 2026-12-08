@@ -31,7 +31,7 @@ const GUIA = [
   ['', ''],
   ['O QUE SIGNIFICA CADA COLUNA', ''],
   ['PLU', 'Código do produto no sistema.'],
-  ['Setor', 'Área da loja e equipe responsável (ex.: Açougue, Corredor 1).'],
+  ['Setor', 'Área da loja e equipe responsável (ex.: Açougue, Rua A1).'],
   ['Tipo de produto', 'Divisão dentro do setor (ex.: bovinos, iogurtes, queijos).'],
   ['Quilos / Unidades', 'Quantidade total perdida no mês.'],
   ['Vencido (R$)', 'Valor dos produtos que passaram da validade.'],

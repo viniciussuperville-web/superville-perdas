@@ -42,7 +42,7 @@ export const secGlossario = () => '<h2>Entenda as palavras deste relatório</h2>
   ['Perda', 'produto que saiu da loja sem ser vendido. O valor é o que pagamos por ele (preço de custo), não o preço da gôndola.'],
   ['Vencido', 'produto que passou da data de validade antes de ser vendido.'],
   ['Avariado', 'produto que estragou, quebrou, amassou, furou, deu caruncho ou ficou impróprio para venda.'],
-  ['Setor', 'a área da loja e a equipe responsável por ela (ex.: Açougue, Corredor 1, Frios).'],
+  ['Setor', 'a área da loja e a equipe responsável por ela (ex.: Açougue, Rua A1, Frios).'],
   ['Encarregado', 'quem cuida do setor no dia a dia: pedido, validade, exposição e recolhimento.'],
   ['Gerente', 'quem acompanha os encarregados e responde pelos resultados do setor.'],
   ['Tipo de produto', 'uma divisão dentro do setor (ex.: no Açougue: bovinos, frango, suínos).'],
