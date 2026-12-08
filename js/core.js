@@ -22,8 +22,8 @@ export async function loadCatalog() {
 }
 // setores atuais (os corredores antigos ficam só para o histórico anterior à nova divisão)
 export const mixList = () => CAT.mixes.map(m => m.nome).filter(n => !OBS.has(n));
-// Nova divisão das ruas (dez/2026): meses a partir de CAT.vigencia usam o mapa plu2;
-// meses anteriores continuam com a classificação antiga (histórico não muda).
+// Nova divisão das ruas (dez/2026): meses a partir de CAT.vigencia usam o mapa plu2.
+// vigencia = 2000-01 → aplicada de forma retroativa a todo o histórico.
 function mixDoItem(it, mes) {
   const novo = CAT.vigencia && mes >= CAT.vigencia;
   const ok = n => n && !(novo && OBS.has(n));

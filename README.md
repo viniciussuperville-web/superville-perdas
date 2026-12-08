@@ -8,5 +8,5 @@ Painel de perdas (vencidos e avariados) da Loja 1 — Vila Romana (Coriolano).
 
 Dados ficam no Firebase (projeto `superville-perdas`), acessíveis só com login.
 `data/catalogo.json` = PLU → setor (mix), gerado a partir das listagens de mix do sistema.
-  - `plu` = divisão antiga (Corredor 1–7, Refrigerante e Água, Ilha de Cereais e Leite), usada nos meses antes de `vigencia`.
-  - `plu2` = nova divisão das ruas (A1…J, Importados, Sazonal), usada a partir de `vigencia` (2026-12).
+  - `plu` = divisão antiga (Corredor 1–7, Refrigerante e Água, Ilha de Cereais e Leite), mantida só como reserva (itens fora da nova listagem).
+  - `plu2` = nova divisão das ruas (A1…J, Importados, Sazonal), usada a partir de `vigencia` (2000-01 = retroativo, vale para todo o histórico).
