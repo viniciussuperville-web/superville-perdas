@@ -12,14 +12,27 @@ export const pct = (v, d = 1) => num((v || 0) * 100, d) + '%';
 export const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const qfmt = (un, kg) => [un ? `${num(un)} un` : '', kg ? `${num(kg, 1)} kg` : ''].filter(Boolean).join(' · ') || '—';
 
-let CAT = null, MIXINFO = {}, MANUAL = {};
+let CAT = null, MIXINFO = {}, MANUAL = {}, OBS = new Set();
 export async function loadCatalog() {
   if (CAT) return CAT;
   CAT = await (await fetch('data/catalogo.json', { cache: 'no-cache' })).json();
   CAT.mixes.forEach(m => MIXINFO[m.nome] = m);
+  OBS = new Set(CAT.obsoletos || []);
   return CAT;
 }
-export const mixList = () => CAT.mixes.map(m => m.nome);
+// setores atuais (os corredores antigos ficam só para o histórico anterior à nova divisão)
+export const mixList = () => CAT.mixes.map(m => m.nome).filter(n => !OBS.has(n));
+// Nova divisão das ruas (dez/2026): meses a partir de CAT.vigencia usam o mapa plu2;
+// meses anteriores continuam com a classificação antiga (histórico não muda).
+function mixDoItem(it, mes) {
+  const novo = CAT.vigencia && mes >= CAT.vigencia;
+  const ok = n => n && !(novo && OBS.has(n));
+  if (ok(it.mix)) return it.mix;
+  if (ok(MANUAL[it.plu])) return MANUAL[it.plu];
+  if (novo && CAT.plu2 && CAT.plu2[it.plu] !== undefined) return CAT.mixes[CAT.plu2[it.plu]].nome;
+  const antigo = CAT.plu[it.plu] !== undefined ? CAT.mixes[CAT.plu[it.plu]].nome : '';
+  return ok(antigo) ? antigo : 'A CLASSIFICAR';
+}
 export const mixInfo = n => MIXINFO[n] || { enc: '', ger: '' };
 export function setManual(map) { MANUAL = map || {}; }
 export function setResponsaveis(map) { Object.entries(map || {}).forEach(([k, v]) => { if (MIXINFO[k]) Object.assign(MIXINFO[k], v); }); }
@@ -37,7 +50,7 @@ export function segOf(mix, cod, desc) {
 
 // Item importado -> lançamento classificado
 export function classify(it, imp) {
-  const mix = it.mix || MANUAL[it.plu] || (CAT.plu[it.plu] !== undefined ? CAT.mixes[CAT.plu[it.plu]].nome : 'A CLASSIFICAR');
+  const mix = mixDoItem(it, imp.mes || '');
   const info = mixInfo(mix);
   const isKg = it.kg != null || /\bKG\s*$/.test(it.desc);
   const kg = isKg ? Number(it.kg ?? it.qtd) || 0 : 0;

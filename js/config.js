@@ -76,4 +76,6 @@ export const MIX2DEP = {
   'Frios e Laticínios': '104', 'Açougue e Peixaria': '107', 'Pães e Bolos': '24', 'Padaria': '40', 'Hortifruti': '29',
   'Salinha de Manipulação': '29', 'Refrigerante e Água': '101', 'Cerveja': '101', 'Adega': '114', 'Ovos e Alho Trit': '113',
   'Potinhos': '115', 'Garden': '56', 'Embalagem': '43',
+  'Rua E1 (Perfumaria e Higiene)': '102', 'Rua F1 (Limpeza)': '103', 'Rua F2 (Bebidas Proteicas e Saudáveis)': '101',
+  'Rua I (Sucos e Água)': '101', 'Rua J (Refrigerantes)': '101',
 };
