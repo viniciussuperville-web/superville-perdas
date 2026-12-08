@@ -1,0 +1,98 @@
+/* ==========================================================================
+   SuperVille · camada visual moderna (dez/2026) — padrão de varejo
+   Mantém o padrão SuperVille (preto, branco, verde #3BB072, Montserrat)
+   com acabamento moderno e cara de supermercado: fundo claro e fresco,
+   cantos arredondados, sombras suaves, números alinhados e foco visível.
+   Só vale para o site; os relatórios em PDF usam report.css e não mudam.
+   ========================================================================== */
+:root{
+  --sv-g:#3BB072; --sv-g2:#2FA266; --sv-gd:#1E7B46; --sv-glow:rgba(59,176,114,.45);
+  --sv-ink:#0B0D0C; --sv-ink2:#151A17; --sv-txt:#16191A; --sv-mut:#6B7470;
+  --sv-line:rgba(16,24,20,.08); --sv-bg:#EEF1EF;
+  --sv-r:16px; --sv-sh:0 1px 2px rgba(16,24,20,.05),0 8px 24px rgba(16,24,20,.06);
+  --sv-sh2:0 2px 4px rgba(16,24,20,.06),0 16px 40px rgba(16,24,20,.10);
+}
+body{background:
+  radial-gradient(1100px 460px at 100% -10%,rgba(59,176,114,.10),transparent 60%),
+  radial-gradient(900px 420px at -10% 105%,rgba(242,183,5,.07),transparent 60%),
+  #F5F6F3;background-attachment:fixed;color:var(--sv-txt);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+
+/* barra superior: preta com faixa verde (padrão SuperVille) */
+.top{background:#111111;border-bottom:4px solid var(--sv-g);box-shadow:0 6px 18px rgba(0,0,0,.12);padding:12px 24px}
+.top h1{letter-spacing:.2px} .top .sub{color:#9AA39F}
+.top select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 12px;transition:border-color .2s,box-shadow .2s}
+.top select:hover,.top select:focus{border-color:var(--sv-g);box-shadow:0 0 0 3px rgba(59,176,114,.25);outline:0}
+.top select option,.top select optgroup{background:#151A17}
+
+/* abas */
+nav{background:rgba(255,255,255,.72);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);
+  border-bottom:1px solid var(--sv-line);gap:6px;padding:8px 24px;top:64px}
+nav a{border:0;border-radius:10px;padding:9px 14px;color:var(--sv-mut);transition:background .2s,color .2s}
+nav a:hover{background:rgba(16,24,20,.05);color:var(--sv-txt)}
+nav a.on{background:#E6F5EC;color:var(--sv-gd);box-shadow:inset 0 0 0 1px rgba(59,176,114,.35)}
+
+main{padding:22px 24px 72px}
+
+/* cartões com profundidade */
+.card,.fbar{background:#fff;border:1px solid var(--sv-line);border-radius:var(--sv-r);box-shadow:var(--sv-sh)}
+.card{padding:18px 20px;margin-bottom:16px;transition:box-shadow .25s}
+.card:hover{box-shadow:var(--sv-sh2)}
+.fbar{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);top:118px}
+h2{font-size:14.5px;letter-spacing:.1px}
+h2:before{width:5px;height:18px;border-radius:4px;background:var(--sv-g)}
+.card .sub{color:var(--sv-mut)}
+
+/* indicadores (KPIs) */
+.kpis{gap:12px}
+.kpi{position:relative;background:#fff;border:1px solid var(--sv-line);border-top:0;border-radius:14px;padding:14px 16px 13px;box-shadow:var(--sv-sh);overflow:hidden}
+.kpi:before{content:'';position:absolute;left:0;top:0;right:0;height:4px;background:var(--sv-g)}
+.kpi.dark:before{background:#111} .kpi.red:before{background:#D64545} .kpi.orange:before{background:#E07B39}
+.kpi .l{font-size:10px;letter-spacing:.7px;color:var(--sv-mut)}
+.kpi .v{font-size:24px;letter-spacing:-.3px;margin-top:6px;color:var(--sv-ink)}
+.kpi .s{color:var(--sv-mut);font-size:10.5px;margin-top:3px}
+
+/* faixas pretas de destaque */
+.big,.intro{background:#111111;border:0;border-left:6px solid var(--sv-g);border-radius:var(--sv-r);box-shadow:0 8px 20px rgba(11,13,12,.12)}
+.big b,.intro li b{color:#5FCF92}
+.hl{background:linear-gradient(90deg,#E9F6EF,#F6FBF8);border-left:3px solid var(--sv-g);border-radius:10px}
+.ler{background:#F7F9F8;border:1px dashed rgba(16,24,20,.16);border-radius:10px}
+.note{border-radius:10px}
+
+/* tabelas */
+table{border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;border:1px solid var(--sv-line)}
+th{background:var(--sv-ink);font-size:10.5px;letter-spacing:.3px;padding:9px 10px}
+td{padding:7px 10px;border-bottom:1px solid rgba(16,24,20,.06)}
+tr:nth-child(even) td{background:#F4FAF6}
+tbody tr:hover td,table tr:hover td{background:#E9F6EF}
+tr.tot td{background:var(--sv-g)!important}
+
+/* botões, campos e filtros */
+.btn{border-radius:10px;padding:10px 16px;background:var(--sv-g);
+  box-shadow:0 4px 12px rgba(59,176,114,.22);transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:hover:not(:disabled){background:var(--sv-g2);box-shadow:0 6px 16px rgba(59,176,114,.28)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn.sec{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:none}
+.btn.out{background:#fff;border:1px solid rgba(16,24,20,.16);box-shadow:none}
+.btn.red{background:#D64545;box-shadow:0 4px 12px rgba(214,69,69,.22)}
+.field input,.field select{border:1px solid rgba(16,24,20,.16);border-radius:10px;padding:10px 12px;transition:border-color .2s,box-shadow .2s;background:#fff}
+.field input:focus,.field select:focus{border-color:var(--sv-g);box-shadow:0 0 0 3px rgba(59,176,114,.22);outline:0}
+.chips button{border-radius:999px;padding:6px 12px;border-color:var(--sv-line);transition:all .2s}
+.chips button:hover:not(:disabled){border-color:var(--sv-g)}
+.chips button.on{background:var(--sv-g);border-color:var(--sv-g);color:#fff}
+.badge{border-radius:999px}
+.drop{border:2px dashed rgba(59,176,114,.45);border-radius:var(--sv-r);background:linear-gradient(180deg,#F7FBF8,#EEF7F1);transition:all .2s}
+.drop:hover,.drop.on{border-color:var(--sv-g);box-shadow:0 0 0 4px rgba(59,176,114,.15)}
+.msg{border-radius:12px}
+.toast{border-radius:16px;border-left-width:4px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.cal-d{border-radius:10px}
+.cal-d.ok{background:var(--sv-g)}
+
+/* foco visível para teclado (acessibilidade) */
+:focus-visible{outline:2px solid var(--sv-g);outline-offset:2px}
+
+/* entrada suave das telas */
+@keyframes svsobe{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+main>*{animation:svsobe .35s ease both}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:800px){.top{padding:10px 14px}nav{padding:6px 12px;top:58px}main{padding:16px 12px 60px}.kpi .v{font-size:20px}}
